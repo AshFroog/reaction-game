@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Reaction Game</title>
+
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: #f4f7fb;
+}
+
+#gameArea {
+  width: 400px;
+  height: 400px;
+  margin: 20px auto;
+  background: white;
+  border-radius: 20px;
+  position: relative;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+#target {
+  width: 50px;
+  height: 50px;
+  background: red;
+  border-radius: 50%;
+  position: absolute;
+  display: none;
+  cursor: pointer;
+}
+
+button {
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: none;
+  background: #613160;
+  color: white;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#gameOver {
+  font-weight: bold;
+  margin-top: 10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>Reaction Game</h1>
+<p>Klik zo snel mogelijk op de cirkel!</p>
+
+<button id="startBtn" onclick="startGame()">Start Game</button>
+
+<p>Score: <span id="score">0</span></p>
+<p>Tijd: <span id="time">10</span></p>
+<p>Highscore: <span id="highscore">0</span></p>
+
+<div id="gameArea">
+  <div id="target" onclick="hitTarget()"></div>
+</div>
+
+<p id="gameOver" style="display:none;"></p>
+
+<script>
+let score = 0;
+let timeLeft = 10;
+let gameInterval;
+let gameActive = false;
+
+// HIGHSCORE LADEN
+let highscore = localStorage.getItem("highscore") || 0;
+document.getElementById("highscore").textContent = highscore;
+
+function startGame() {
+  score = 0;
+  timeLeft = 10;
+  gameActive = true;
+
+  document.getElementById("score").textContent = score;
+  document.getElementById("time").textContent = timeLeft;
+  document.getElementById("gameOver").style.display = "none";
+
+  document.getElementById("startBtn").disabled = true;
+
+  moveTarget();
+
+  gameInterval = setInterval(() => {
+    timeLeft--;
+    document.getElementById("time").textContent = timeLeft;
+
+    if (timeLeft <= 0) {
+      clearInterval(gameInterval);
+      endGame();
+    }
+  }, 1000);
+}
+
+function moveTarget() {
+  let target = document.getElementById("target");
+
+  let x = Math.random() * 350;
+  let y = Math.random() * 350;
+
+  target.style.left = x + "px";
+  target.style.top = y + "px";
+  target.style.display = "block";
+}
+
+function hitTarget() {
+  if (!gameActive) return;
+
+  score++;
+  document.getElementById("score").textContent = score;
+  moveTarget();
+}
+
+function endGame() {
+  gameActive = false;
+
+  document.getElementById("target").style.display = "none";
+  document.getElementById("startBtn").disabled = false;
+
+  // HIGHSCORE CHECK
+  if (score > highscore) {
+    highscore = score;
+    localStorage.setItem("highscore", highscore);
+    document.getElementById("highscore").textContent = highscore;
+  }
+
+  let gameOverText = document.getElementById("gameOver");
+  gameOverText.style.display = "block";
+  gameOverText.textContent = "Game Over! Score: " + score;
+}
+</script>
+
+</body>
+</html>
